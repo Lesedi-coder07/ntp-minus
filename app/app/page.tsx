@@ -279,7 +279,7 @@ export default function Home() {
       )}
 
       {/* Main Content */}
-      <div className="flex flex-row justify-center mt-20 pb-24">
+      <div className="flex flex-row justify-center mt-20 pb-32">
         <div className={`w-full max-w-3xl mt-8 px-8 mx-auto transition-all duration-300 ${focusMode ? 'max-w-2xl' : ''}`}>
           {(loadFailed || saveFailed) && (
             <div className="mb-4 text-sm text-[var(--text-primary)]" role="alert">
@@ -336,18 +336,16 @@ export default function Home() {
             </>
           ) : null}
         </div>
-
-        <BottomBar onAddNote={handleNewNote} onFavoriteNote={() => {}} onDeleteNote={handleDeleteNote} />
       </div>
 
-      {/* Word Count Status Bar */}
-      {currentNote && (
-        <div className="fixed bottom-20 left-0 w-full flex justify-center pointer-events-none z-30 hide-in-focus">
-          <div className="text-xs text-[var(--text-muted)] animate-fade-in bg-[var(--background)]/80 backdrop-blur-sm px-4 py-1.5 rounded-full">
+      <div className="fixed bottom-6 inset-x-0 z-50 flex flex-col items-center gap-2 pointer-events-none hide-in-focus">
+        {currentNote && (
+          <div className="rounded-full bg-[var(--background)]/80 px-3 text-xs text-[var(--text-muted)] backdrop-blur-sm animate-fade-in">
             {wordCount.words} {wordCount.words === 1 ? 'word' : 'words'} · {wordCount.characters} {wordCount.characters === 1 ? 'character' : 'characters'}
           </div>
-        </div>
-      )}
+        )}
+        <BottomBar onAddNote={handleNewNote} onFavoriteNote={() => {}} onDeleteNote={handleDeleteNote} />
+      </div>
     </div>
   )
 }
