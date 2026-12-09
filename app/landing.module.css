@@ -50,7 +50,7 @@
 }
 
 .wordmark,
-.primaryButton {
+.heroButton {
   display: inline-flex;
   align-items: center;
 }
@@ -108,21 +108,41 @@
   text-shadow: 0 2px 24px #12282c55;
 }
 
-.primaryButton {
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: clamp(18px, 2.5vw, 28px);
+}
+
+.heroButton {
   justify-content: center;
   gap: 14px;
   min-height: 52px;
-  margin-top: clamp(18px, 2.5vw, 28px);
   padding: 12px 20px;
   border-radius: 999px;
-  background: var(--hero-foreground);
-  color: #233b30;
   font-size: 14px;
   font-weight: 650;
 }
 
+.primaryButton {
+  background: var(--hero-foreground);
+  color: #233b30;
+}
+
 .primaryButton:hover {
   background: #e2eedb;
+}
+
+.downloadButton {
+  border: 1px solid #fffdf580;
+  background: #172d23e0;
+  color: var(--hero-foreground);
+}
+
+.downloadButton:hover {
+  background: #172d23;
 }
 
 .heroMedia {
@@ -208,23 +228,6 @@
   grid-area: copy;
 }
 
-.topic,
-.caption,
-.marginNote strong {
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-}
-
-.topic {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 20px;
-  color: #476052;
-  font-size: 12px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
 .spreadTitle {
   max-width: 11ch;
   font-size: clamp(54px, 5.6vw, 84px);
@@ -245,29 +248,21 @@
   line-height: 1.65;
 }
 
-.marginNote {
-  margin-top: 28px;
-  padding-left: 16px;
-  border-left: 2px solid #a7b49b;
-}
-
-.marginNote strong {
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.marginNote p {
-  max-width: 32ch;
-  margin-top: 3px;
-  color: #56635a;
-  font-size: 14px;
-  line-height: 1.55;
-}
-
 .plate {
+  position: relative;
   display: block;
   grid-area: plate;
   min-width: 0;
+}
+
+.expandIcon {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px;
+  border-radius: 4px;
+  background: #f8f7f1;
+  color: #354b3b;
 }
 
 .mount {
@@ -315,27 +310,6 @@
 .searchMount img {
   border-radius: clamp(8px, 1.3vw, 17px);
   box-shadow: 0 22px 36px -12px #0c2023d9, 0 0 0 1px #ffffff20;
-}
-
-.caption {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 12px;
-  color: #53635a;
-  font-size: 12px;
-}
-
-.caption i {
-  padding-inline: 5px;
-  color: #8a978d;
-  font-style: normal;
-}
-
-.plate:hover .caption {
-  color: #1a3523;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 .searchHint,

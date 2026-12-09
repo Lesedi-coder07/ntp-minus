@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Instrument_Serif } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Expand, Feather, Github, Minus, Search } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Download, Expand, Github, Minus } from "lucide-react";
 import { HeroMedia } from "@/components/landing/landing-controls";
 import styles from "./landing.module.css";
 
@@ -26,6 +26,7 @@ export const metadata: Metadata = {
 };
 
 const repository = "https://github.com/Lesedi-coder07/ntp-minus";
+const macDownload = `${repository}/releases/download/v0.1.0/Notepad-Minus-macOS.zip`;
 
 const shortcuts = [
   { key: "K", action: "Search notes" },
@@ -49,7 +50,14 @@ export default function LandingPage() {
         <section className={styles.hero} aria-labelledby="hero-title">
           <div className={`${styles.container} ${styles.heroCopy}`}>
             <h1 id="hero-title" className={styles.heroTitle}>Room to <em>write.</em></h1>
-            <Link href="/app" className={styles.primaryButton}>Start writing <ArrowRight size={19} aria-hidden="true" /></Link>
+            <div className={styles.heroActions}>
+              <Link href="/app" className={`${styles.heroButton} ${styles.primaryButton}`}>
+                Start writing <ArrowRight size={19} aria-hidden="true" />
+              </Link>
+              <a href={macDownload} className={`${styles.heroButton} ${styles.downloadButton}`}>
+                Download for Mac <Download size={19} aria-hidden="true" />
+              </a>
+            </div>
           </div>
           <HeroMedia />
         </section>
@@ -58,25 +66,19 @@ export default function LandingPage() {
           <div className={styles.tourInner}>
             <article className={styles.spread}>
               <div className={styles.spreadCopy}>
-                <p className={styles.topic}><Feather size={17} aria-hidden="true" /> The editor</p>
-                <h2 className={styles.spreadTitle}>Room for a <em>first draft.</em></h2>
+                <h2 className={styles.spreadTitle}>Write without <em>distractions</em></h2>
                 <p className={styles.description}>Catch a passing thought or settle in for a few pages. Shape your draft with headings and lists, or switch on focus mode to tuck the tools away.</p>
-                <aside className={styles.marginNote}>
-                  <strong>Saved as you write</strong>
-                  <p>Your notes stay in this browser, ready for your next writing session.</p>
-                </aside>
               </div>
               <a href="/tour/editor.webp" className={styles.plate} aria-label="View the light mode editor screenshot at full size">
                 <div className={`${styles.mount} ${styles.editorMount}`}>
                   <Image src="/tour/editor.webp" width={1360} height={1040} sizes="(max-width: 800px) 90vw, 55vw" alt="A draft titled Morning on the ridge with formatting tools and a word count." />
                 </div>
-                <div className={styles.caption}><span>Writing view <i> / </i> Light mode</span><Expand size={15} aria-hidden="true" /></div>
+                <Expand className={styles.expandIcon} size={22} aria-hidden="true" />
               </a>
             </article>
 
             <article className={`${styles.spread} ${styles.searchSpread}`}>
               <div className={styles.spreadCopy}>
-                <p className={styles.topic}><Search size={17} aria-hidden="true" /> Notebook search</p>
                 <h2 className={styles.spreadTitle}>Find a thought <em>again.</em></h2>
                 <p className={styles.description}>A half-remembered phrase is enough. Search across titles and the words inside your notes, then jump straight back into the draft.</p>
                 <div className={styles.searchHint}>
@@ -88,7 +90,7 @@ export default function LandingPage() {
                 <div className={`${styles.mount} ${styles.searchMount}`}>
                   <Image src="/tour/search.webp" width={1152} height={654} sizes="(max-width: 800px) 90vw, 55vw" alt="Searching for ridge finds three notes, including two with ridge in the body." />
                 </div>
-                <div className={styles.caption}><span>Search results <i> / </i> Dark mode</span><Expand size={15} aria-hidden="true" /></div>
+                <Expand className={styles.expandIcon} size={22} aria-hidden="true" />
               </a>
             </article>
           </div>
