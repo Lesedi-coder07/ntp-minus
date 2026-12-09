@@ -165,7 +165,12 @@ export default function Home() {
       }
 
       // ?: Toggle shortcuts panel (only when not typing)
-      if (e.key === "?" && !updatingTitle && document.activeElement?.tagName !== "INPUT") {
+      if (e.key === "?" && !updatingTitle) {
+        const target = e.target;
+        if (target instanceof HTMLElement && (target.isContentEditable || target.matches("input, textarea"))) {
+          return;
+        }
+
         e.preventDefault();
         setShowShortcuts(prev => !prev);
       }
