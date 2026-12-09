@@ -8,13 +8,12 @@
   --icon-bg: #dfe8db;
   --button: #234634;
   --button-ink: #fffdf5;
-  --serif: Georgia, "Times New Roman", serif;
 
   position: relative;
   min-height: 100svh;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-landing-sans), system-ui, sans-serif;
   color-scheme: light;
 }
 
@@ -147,14 +146,14 @@
 
 .heroTitle,
 .sectionTitle {
-  font-family: var(--serif);
+  font-family: var(--font-landing-serif), Georgia, serif;
   font-weight: 400;
 }
 
 .heroTitle {
   font-size: clamp(46px, 8.5vw, 124px);
   line-height: 0.99;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.025em;
   text-shadow: 0 2px 24px #12282c55;
 }
 
@@ -231,7 +230,7 @@
 .sectionTitle {
   font-size: clamp(36px, 4.2vw, 60px);
   line-height: 1.05;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
@@ -322,7 +321,7 @@
   }
 
   .heroTitle {
-    font-size: clamp(46px, 10vw, 74px);
+    font-size: clamp(54px, 11vw, 80px);
   }
 }
 

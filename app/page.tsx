@@ -1,8 +1,23 @@
 import type { Metadata } from "next";
+import { DM_Sans, Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Focus, Github, HardDrive, Keyboard, Minus } from "lucide-react";
 import { HeroMedia, LandingTheme, ThemeToggle } from "@/components/landing/landing-controls";
 import styles from "./landing.module.css";
+
+const landingSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-landing-sans",
+  display: "swap",
+});
+
+const landingSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-landing-serif",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Notepad Minus | Room to write",
@@ -37,7 +52,7 @@ const shortcuts = [
 
 export default function LandingPage() {
   return (
-    <LandingTheme>
+    <LandingTheme className={`${landingSans.variable} ${landingSerif.variable}`}>
       <header className={styles.header}>
         <div className={`${styles.container} ${styles.headerInner}`}>
           <Link href="/" className={styles.wordmark}>

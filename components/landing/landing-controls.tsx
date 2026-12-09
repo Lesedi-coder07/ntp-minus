@@ -7,7 +7,7 @@ import styles from "@/app/landing.module.css";
 
 const ThemeContext = createContext({ isDark: false, toggleTheme: () => {} });
 
-export function LandingTheme({ children }: { children: ReactNode }) {
+export function LandingTheme({ children, className }: { children: ReactNode; className: string }) {
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
   useEffect(() => {
@@ -27,7 +27,7 @@ export function LandingTheme({ children }: { children: ReactNode }) {
 
   return (
     <ThemeContext.Provider value={{ isDark, toggleTheme }}>
-      <div className={styles.landing} data-theme={theme}>
+      <div className={`${styles.landing} ${className}`} data-theme={theme}>
         {children}
       </div>
     </ThemeContext.Provider>
