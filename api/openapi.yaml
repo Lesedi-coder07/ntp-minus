@@ -1,0 +1,236 @@
+openapi: 3.1.0
+info:
+  title: Notepad Minus Notes API
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:8080
+security:
+  - bearerAuth: []
+paths:
+  /health/live:
+    get:
+      operationId: healthLive
+      security: []
+      responses:
+        '200': { $ref: '#/components/responses/Healthy' }
+  /health/ready:
+    get:
+      operationId: healthReady
+      security: []
+      responses:
+        '200': { $ref: '#/components/responses/Healthy' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/notes:
+    get:
+      operationId: listNotes
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+        - name: cursor
+          in: query
+          description: The nextCursor returned by the previous page.
+          schema: { type: string }
+      responses:
+        '200':
+          description: Note metadata ordered by creation time descending.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [notes, nextCursor]
+                properties:
+                  notes:
+                    type: array
+                    items: { $ref: '#/components/schemas/NoteSummary' }
+                  nextCursor: { type: [string, 'null'] }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    post:
+      operationId: createNote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateNote'
+      responses:
+        '201':
+          description: Note created.
+          headers:
+            ETag: { $ref: '#/components/headers/ETag' }
+            Location:
+              schema: { type: string }
+              description: Relative path to the new note.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Note' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/IdInUse' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /v1/notes/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { $ref: '#/components/schemas/NoteId' }
+    get:
+      operationId: getNote
+      responses:
+        '200': { $ref: '#/components/responses/Note' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    patch:
+      operationId: updateNote
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditNote'
+      responses:
+        '200': { $ref: '#/components/responses/Note' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '412': { $ref: '#/components/responses/RevisionMismatch' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '428': { $ref: '#/components/responses/IfMatchRequired' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    delete:
+      operationId: deleteNote
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '204':
+          description: Note deleted.
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '412': { $ref: '#/components/responses/RevisionMismatch' }
+        '428': { $ref: '#/components/responses/IfMatchRequired' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  parameters:
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: The exact quoted ETag from the latest note read.
+      schema: { $ref: '#/components/schemas/RevisionTag' }
+  headers:
+    ETag:
+      description: The current note revision as a quoted string.
+      schema: { $ref: '#/components/schemas/RevisionTag' }
+  schemas:
+    NoteId:
+      type: string
+      pattern: '^[A-Za-z0-9_-]{1,128}$'
+    RevisionTag:
+      type: string
+      pattern: '^"[1-9][0-9]*"$'
+    Title:
+      type: string
+      description: Up to 4096 UTF-8 bytes. NUL characters are invalid.
+    Content:
+      type: string
+      description: Editor HTML up to 1048576 UTF-8 bytes. NUL characters are invalid.
+    NoteSummary:
+      type: object
+      required: [id, title, createdAt, updatedAt, revision]
+      properties:
+        id: { $ref: '#/components/schemas/NoteId' }
+        title: { $ref: '#/components/schemas/Title' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        revision: { type: integer, format: int64, minimum: 1 }
+    Note:
+      allOf:
+        - $ref: '#/components/schemas/NoteSummary'
+        - type: object
+          required: [content]
+          properties:
+            content: { $ref: '#/components/schemas/Content' }
+    CreateNote:
+      type: object
+      additionalProperties: false
+      required: [id, title, content]
+      properties:
+        id: { $ref: '#/components/schemas/NoteId' }
+        title: { $ref: '#/components/schemas/Title' }
+        content: { $ref: '#/components/schemas/Content' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    EditNote:
+      type: object
+      additionalProperties: false
+      required: [title, content]
+      properties:
+        title: { $ref: '#/components/schemas/Title' }
+        content: { $ref: '#/components/schemas/Content' }
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+  responses:
+    Healthy:
+      description: Service check passed.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status]
+            properties:
+              status: { type: string, const: ok }
+    Note:
+      description: Full note.
+      headers:
+        ETag: { $ref: '#/components/headers/ETag' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Note' }
+    InvalidRequest:
+      description: Invalid request fields, query, path, or header.
+      content: &errorContent
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: Missing or invalid bearer credential.
+      headers:
+        WWW-Authenticate:
+          schema: { type: string, const: Bearer }
+      content: *errorContent
+    NotFound:
+      description: The caller has no active note with this ID.
+      content: *errorContent
+    IdInUse:
+      description: The caller has already used this note ID.
+      content: *errorContent
+    RevisionMismatch:
+      description: No active note matches the supplied revision for this caller.
+      content: *errorContent
+    TooLarge:
+      description: The request or a field exceeds its byte limit.
+      content: *errorContent
+    UnsupportedMedia:
+      description: A JSON request body is required.
+      content: *errorContent
+    IfMatchRequired:
+      description: The request requires an If-Match header.
+      content: *errorContent
+    Unavailable:
+      description: The service is temporarily unavailable.
+      content: *errorContent
