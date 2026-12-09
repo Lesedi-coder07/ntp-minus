@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Instrument_Serif } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Focus, Github, HardDrive, Keyboard, Minus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Expand, Feather, Github, Minus, Search } from "lucide-react";
 import { HeroMedia } from "@/components/landing/landing-controls";
 import styles from "./landing.module.css";
 
@@ -26,24 +26,6 @@ export const metadata: Metadata = {
 };
 
 const repository = "https://github.com/Lesedi-coder07/ntp-minus";
-
-const features = [
-  {
-    icon: HardDrive,
-    title: "Local storage",
-    description: "Notes save in your browser as you write.",
-  },
-  {
-    icon: Focus,
-    title: "Focus mode",
-    description: "Hide the editor controls with one shortcut.",
-  },
-  {
-    icon: Keyboard,
-    title: "Keyboard shortcuts",
-    description: "Create, search, and format notes from the keyboard.",
-  },
-];
 
 const shortcuts = [
   { key: "K", action: "Search notes" },
@@ -72,34 +54,64 @@ export default function LandingPage() {
           <HeroMedia />
         </section>
 
-        <section id="features" className={styles.features} aria-labelledby="features-title">
-          <div className={styles.container}>
-            <h2 id="features-title" className={styles.sectionTitle}>The essentials</h2>
-            <ul className={styles.featureList}>
-              {features.map(({ icon: Icon, title, description }) => (
-                <li className={styles.feature} key={title}>
-                  <span className={styles.featureIcon}><Icon size={20} strokeWidth={1.7} aria-hidden="true" /></span>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
+        <section id="features" className={styles.tour} aria-label="Inside Notepad Minus">
+          <div className={styles.tourInner}>
+            <article className={styles.spread}>
+              <div className={styles.spreadCopy}>
+                <p className={styles.topic}><Feather size={17} aria-hidden="true" /> The editor</p>
+                <h2 className={styles.spreadTitle}>Room for a <em>first draft.</em></h2>
+                <p className={styles.description}>Catch a passing thought or settle in for a few pages. Shape your draft with headings and lists, or switch on focus mode to tuck the tools away.</p>
+                <aside className={styles.marginNote}>
+                  <strong>Saved as you write</strong>
+                  <p>Your notes stay in this browser, ready for your next writing session.</p>
+                </aside>
+              </div>
+              <a href="/tour/editor.webp" className={styles.plate} aria-label="View the light mode editor screenshot at full size">
+                <div className={`${styles.mount} ${styles.editorMount}`}>
+                  <Image src="/tour/editor.webp" width={1360} height={1040} sizes="(max-width: 800px) 90vw, 55vw" alt="A draft titled Morning on the ridge with formatting tools and a word count." />
+                </div>
+                <div className={styles.caption}><span>Writing view <i> / </i> Light mode</span><Expand size={15} aria-hidden="true" /></div>
+              </a>
+            </article>
+
+            <article className={`${styles.spread} ${styles.searchSpread}`}>
+              <div className={styles.spreadCopy}>
+                <p className={styles.topic}><Search size={17} aria-hidden="true" /> Notebook search</p>
+                <h2 className={styles.spreadTitle}>Find a thought <em>again.</em></h2>
+                <p className={styles.description}>A half-remembered phrase is enough. Search across titles and the words inside your notes, then jump straight back into the draft.</p>
+                <div className={styles.searchHint}>
+                  <span><kbd>↑</kbd><kbd>↓</kbd> to browse</span>
+                  <span><kbd>↵</kbd> to open</span>
+                </div>
+              </div>
+              <a href="/tour/search.webp" className={styles.plate} aria-label="View the dark mode search screenshot at full size">
+                <div className={`${styles.mount} ${styles.searchMount}`}>
+                  <Image src="/tour/search.webp" width={1152} height={654} sizes="(max-width: 800px) 90vw, 55vw" alt="Searching for ridge finds three notes, including two with ridge in the body." />
+                </div>
+                <div className={styles.caption}><span>Search results <i> / </i> Dark mode</span><Expand size={15} aria-hidden="true" /></div>
+              </a>
+            </article>
+          </div>
+        </section>
+
+        <section id="shortcuts" className={styles.shortcuts} aria-labelledby="shortcuts-title">
+          <div className={styles.shortcutInner}>
+            <div>
+              <h2 id="shortcuts-title" className={styles.shortcutTitle}>At your fingertips.</h2>
+              <p>Use ⌘ on Mac or Ctrl on Windows and Linux.</p>
+            </div>
+            <ul className={styles.shortcutList}>
+              {shortcuts.map(({ key, action }) => (
+                <li key={key}>
+                  <span className={styles.keyPair}>
+                    <span className="sr-only">Command or Control plus {key}</span>
+                    <kbd aria-hidden="true">⌘ / Ctrl</kbd><kbd aria-hidden="true">{key}</kbd>
+                  </span>
+                  <span>{action}</span>
                 </li>
               ))}
             </ul>
           </div>
-        </section>
-
-        <section id="shortcuts" className={`${styles.container} ${styles.shortcuts}`} aria-labelledby="shortcuts-title">
-          <div>
-            <h2 id="shortcuts-title" className={styles.sectionTitle}>Quick keys</h2>
-            <p>Command on Mac. Control on Windows and Linux.</p>
-          </div>
-          <ul className={styles.shortcutList}>
-            {shortcuts.map(({ key, action }) => (
-              <li key={key}>
-                {action}
-                <kbd>⌘ / Ctrl + {key}</kbd>
-              </li>
-            ))}
-          </ul>
         </section>
       </main>
 
