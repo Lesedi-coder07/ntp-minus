@@ -4,7 +4,9 @@ import TextEditor from "@/components/notes/TextEditor"
 import { Eye, EyeOff, Keyboard, Moon, Sun } from "lucide-react"
 import BottomBar from "@/components/navigation/bottom-bar"
 import SpotlightModal from "@/components/navigation/modal"
-import { notesStorage, Note } from "../storage/notes"
+import { isTauri } from "@tauri-apps/api/core"
+import { createNote, exportNotes, importNotes, type Note } from "../storage/notes"
+import { useNotebook } from "../storage/use-notebook"
 
 // Helper function to format relative time
 function formatRelativeTime(date: Date): string {
@@ -24,119 +26,81 @@ function formatRelativeTime(date: Date): string {
 }
 
 export default function Home() {
-  const [updatingTitle, setUpdatingTitle] = useState<boolean>(false)
-  const [title, setTitle] = useState<string>("New Note");
+  const [updatingTitle, setUpdatingTitle] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
-  const [currentNote, setCurrentNote] = useState<Note | null>(null);
-  const [notes, setNotes] = useState<Note[]>([]);
   const [wordCount, setWordCount] = useState({ words: 0, characters: 0 });
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState<boolean | null>(null);
+  const [desktop, setDesktop] = useState(false);
+  const [importMessage, setImportMessage] = useState("");
+  const { notebook, update, loadFailed, saveFailed, retryLoad, retrySave } = useNotebook();
+  const notes = notebook?.notes ?? [];
+  const currentNote = notes.find(note => note.id === notebook?.currentNoteId);
 
-  // Initialize dark mode from localStorage and system preference
   useEffect(() => {
-    const stored = localStorage.getItem('darkMode');
-    if (stored !== null) {
-      setDarkMode(stored === 'true');
-    } else {
-      // Check system preference
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      setDarkMode(prefersDark);
-    }
+    setDesktop(isTauri());
+    const stored = localStorage.getItem("darkMode");
+    setDarkMode(stored === null ? window.matchMedia("(prefers-color-scheme: dark)").matches : stored === "true");
   }, []);
 
-  // Apply dark mode class to document
   useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-    localStorage.setItem('darkMode', String(darkMode));
+    if (darkMode === null) return;
+    document.documentElement.classList.toggle("dark", darkMode);
+    localStorage.setItem("darkMode", String(darkMode));
   }, [darkMode]);
 
-  // Initialize notes and current note from localStorage
-  useEffect(() => {
-    const loadNotes = () => {
-      const allNotes = notesStorage.getAll();
-      setNotes(allNotes);
-      
-      let current = notesStorage.getCurrentNote();
-      if (!current && allNotes.length > 0) {
-        current = allNotes[0];
-        notesStorage.setCurrentNoteId(current.id);
-      } else if (!current) {
-        current = notesStorage.createNew();
-      }
-      
-      setCurrentNote(current);
-      setTitle(current.title);
-    };
-
-    loadNotes();
-  }, []);
-
-  // Update title when user finishes editing
-  useEffect(() => {
-    if (!updatingTitle && currentNote && currentNote.title !== title) {
-      notesStorage.updateTitle(currentNote.id, title);
-      const updatedNote = { ...currentNote, title, updatedAt: new Date() };
-      setCurrentNote(updatedNote);
-      setNotes(prev => prev.map(note => note.id === currentNote.id ? updatedNote : note));
-    }
-  }, [updatingTitle, title, currentNote?.id]);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Enter" && updatingTitle) {
-        e.preventDefault();
-        toggleUpdateTitle();
-      }
-    }
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [updatingTitle])
-
-
-  const toggleUpdateTitle = () => {
-    setUpdatingTitle(!updatingTitle)
-  }
-
-  const ChangeTitle = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let input = e.currentTarget
-    setTitle(input.value)
-  }
+  const updateNote = (id: string, fields: Pick<Note, "title"> | Pick<Note, "content">) => {
+    const updatedAt = new Date();
+    update(previous => ({
+      ...previous,
+      notes: previous.notes.map(note => note.id === id ? { ...note, ...fields, updatedAt } : note),
+    }));
+  };
 
   const handleNoteSelect = (note: Note) => {
-    setCurrentNote(note);
-    setTitle(note.title);
-    notesStorage.setCurrentNoteId(note.id);
+    setUpdatingTitle(false);
+    update(previous => previous.currentNoteId === note.id ? previous : { ...previous, currentNoteId: note.id });
     setShowSearchModal(false);
   };
 
   const handleNewNote = useCallback(() => {
-    const newNote = notesStorage.createNew();
-    setCurrentNote(newNote);
-    setTitle(newNote.title);
-    setNotes(prev => [...prev, newNote]);
-  }, []);
+    setUpdatingTitle(false);
+    const note = createNote();
+    update(previous => ({
+      notes: [...previous.notes, note],
+      currentNoteId: note.id,
+    }));
+  }, [update]);
 
   const handleDeleteNote = () => {
-    notesStorage.delete(currentNote?.id || "");
-    const remainingNotes = notes.filter(note => note.id !== currentNote?.id);
-    setNotes(remainingNotes);
-    
-    if (remainingNotes.length > 0) {
-      setCurrentNote(remainingNotes[0]);
-      setTitle(remainingNotes[0].title);
-      notesStorage.setCurrentNoteId(remainingNotes[0].id);
-    } else {
-      const newNote = notesStorage.createNew();
-      setCurrentNote(newNote);
-      setTitle(newNote.title);
-      setNotes([newNote]);
+    if (!currentNote) return;
+    setUpdatingTitle(false);
+    update(previous => {
+      const remaining = previous.notes.filter(note => note.id !== currentNote.id);
+      const first = remaining[0] ?? createNote();
+      return {
+        notes: remaining.length ? remaining : [first],
+        currentNoteId: first.id,
+      };
+    });
+  };
+
+  const handleImport = async (file: File) => {
+    try {
+      const imported = await importNotes(file);
+      update(previous => {
+        const ids = new Set(previous.notes.map(note => note.id));
+        const added = imported.filter(note => {
+          if (ids.has(note.id)) return false;
+          ids.add(note.id);
+          return true;
+        });
+        setImportMessage(added.length ? `Imported ${added.length} ${added.length === 1 ? "note" : "notes"}.` : "No new notes found.");
+        return added.length ? { ...previous, notes: [...previous.notes, ...added] } : previous;
+      });
+    } catch {
+      setImportMessage("Choose a valid Notepad Minus notes export.");
     }
   };
 
@@ -191,7 +155,6 @@ export default function Home() {
     return formatRelativeTime(currentNote.updatedAt);
   }, [currentNote?.updatedAt]);
 
-  const hasNotes = notes.length > 0 && currentNote;
 
   return (
     <div className={focusMode ? 'focus-mode' : ''}>
@@ -276,6 +239,32 @@ export default function Home() {
                 </div>
               ))}
             </div>
+            {notebook && (
+              <div className="mt-5 border-t border-[var(--border-light)] pt-3">
+                {desktop ? (
+                  <>
+                    <label className="cursor-pointer text-sm text-[var(--accent)] focus-within:underline">
+                      Import notes
+                      <input
+                        className="sr-only"
+                        type="file"
+                        accept=".json,application/json"
+                        onChange={event => {
+                          const file = event.currentTarget.files?.[0];
+                          event.currentTarget.value = "";
+                          if (file) void handleImport(file);
+                        }}
+                      />
+                    </label>
+                    {importMessage && <p className="mt-2 text-sm text-[var(--text-secondary)]" role="status">{importMessage}</p>}
+                  </>
+                ) : (
+                  <button className="text-sm text-[var(--accent)]" onClick={() => exportNotes(notes)}>
+                    Export notes
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -292,33 +281,39 @@ export default function Home() {
       {/* Main Content */}
       <div className="flex flex-row justify-center mt-20 pb-24">
         <div className={`w-full max-w-3xl mt-8 px-8 mx-auto transition-all duration-300 ${focusMode ? 'max-w-2xl' : ''}`}>
-          {hasNotes ? (
+          {(loadFailed || saveFailed) && (
+            <div className="mb-4 text-sm text-[var(--text-primary)]" role="alert">
+              {loadFailed ? "Could not load your notes." : "Could not save your changes."}{" "}
+              <button className="underline" onClick={loadFailed ? retryLoad : retrySave}>Retry</button>
+            </div>
+          )}
+          {currentNote ? (
             <>
               {/* Title Section */}
               {!updatingTitle ? (
                 <div
                   className="cursor-pointer group mb-2 animate-fade-in"
-                  onClick={toggleUpdateTitle}
+                  onClick={() => setUpdatingTitle(true)}
                   title="Click to edit title"
                 >
                   <h1 className="title-editable text-3xl font-bold text-[var(--text-primary)] tracking-tight leading-tight">
-                    {title}
+                    {currentNote.title}
                   </h1>
                 </div>
               ) : (
                 <div className="mb-2 animate-fade-in">
                   <input
                     type="text"
-                    value={title}
+                    value={currentNote.title}
                     placeholder="Title"
-                    onChange={ChangeTitle}
+                    onChange={event => updateNote(currentNote.id, { title: event.currentTarget.value })}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
                         e.preventDefault();
-                        toggleUpdateTitle();
+                        setUpdatingTitle(false);
                       }
                     }}
-                    onBlur={toggleUpdateTitle}
+                    onBlur={() => setUpdatingTitle(false)}
                     className="outline-none border-b-2 border-[var(--accent)] h-12 w-full text-3xl font-bold px-0 text-[var(--text-primary)] tracking-tight leading-tight bg-transparent placeholder:text-[var(--text-muted)]"
                     autoFocus
                   />
@@ -332,49 +327,21 @@ export default function Home() {
                 </div>
               )}
             
-              <TextEditor 
+              <TextEditor
+                key={currentNote.id}
                 currentNote={currentNote}
-                onContentChange={(content: string) => {
-                  if (currentNote) {
-                    notesStorage.updateContent(currentNote.id, content);
-                    const updatedNote = { ...currentNote, content, updatedAt: new Date() };
-                    setCurrentNote(updatedNote);
-                    setNotes(prev => prev.map(note => note.id === currentNote.id ? updatedNote : note));
-                  }
-                }}
+                onContentChange={content => updateNote(currentNote.id, { content })}
                 onStatsChange={setWordCount}
               />
             </>
-          ) : (
-            /* Empty State */
-            <div className="flex flex-col items-center justify-center min-h-[60vh] text-center animate-fade-in-up">
-              <div className="w-20 h-20 rounded-2xl bg-[var(--accent-light)] flex items-center justify-center mb-6">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" className="text-[var(--accent)]">
-                  <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-                </svg>
-              </div>
-              <h2 className="text-2xl font-bold text-[var(--text-primary)] mb-2">No notes yet</h2>
-              <p className="text-[var(--text-muted)] mb-6 max-w-sm">
-                Create your first note to get started. Your thoughts deserve a beautiful place to live.
-              </p>
-              <button
-                onClick={handleNewNote}
-                className="px-6 py-3 rounded-xl bg-[var(--accent)] text-[var(--background)] font-medium text-sm hover:bg-[var(--accent-hover)] transition-all duration-200 btn-micro"
-              >
-                Create your first note
-              </button>
-              <div className="mt-8 text-xs text-[var(--text-muted)]">
-                or press <span className="kbd">⌘ J</span>
-              </div>
-            </div>
-          )}
+          ) : null}
         </div>
 
         <BottomBar onAddNote={handleNewNote} onFavoriteNote={() => {}} onDeleteNote={handleDeleteNote} />
       </div>
 
       {/* Word Count Status Bar */}
-      {hasNotes && (
+      {currentNote && (
         <div className="fixed bottom-20 left-0 w-full flex justify-center pointer-events-none z-30 hide-in-focus">
           <div className="text-xs text-[var(--text-muted)] animate-fade-in bg-[var(--background)]/80 backdrop-blur-sm px-4 py-1.5 rounded-full">
             {wordCount.words} {wordCount.words === 1 ? 'word' : 'words'} · {wordCount.characters} {wordCount.characters === 1 ? 'character' : 'characters'}

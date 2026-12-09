@@ -282,12 +282,6 @@ body {
   margin-top: 0 !important;
 }
 
-h1 {
-  font-size: 1.875rem !important;
-  font-weight: 700 !important;
-  color: var(--text-primary) !important;
-}
-
 .my-tiptap-editor [data-placeholder]:empty:before {
   content: attr(data-placeholder);
   color: var(--text-muted);
@@ -330,6 +324,9 @@ h1 {
 .title-editable {
   position: relative;
   display: inline-block;
+  font-size: 1.875rem !important;
+  font-weight: 700 !important;
+  color: var(--text-primary) !important;
 }
 
 .title-editable::after {

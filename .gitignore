@@ -15,7 +15,12 @@
 
 # next.js
 /.next/
+/.next-desktop/
 /out/
+
+# tauri
+/src-tauri/target/
+/src-tauri/gen/
 
 # production
 /build

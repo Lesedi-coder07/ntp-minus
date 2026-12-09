@@ -34,9 +34,23 @@ npm run dev
 
 4. Open [http://localhost:3000](http://localhost:3000) in your browser
 
+### macOS desktop app
+
+Install [Rust with rustup](https://rustup.rs/), Node.js, and the Xcode Command Line Tools (`xcode-select --install`). From the repository, run:
+
+```bash
+npm ci
+npm run desktop:dev
+npm run desktop:build
+```
+
+The build puts `Notepad Minus.app` under `src-tauri/target/release/bundle/macos/`. The app runs offline and stores notes in `~/Library/Application Support/com.lesedicoder.notepadminus/notes.sqlite3`.
+
+To move browser notes over, open **Keyboard shortcuts** in the web editor and choose **Export notes**. Open the same panel in the desktop editor and choose **Import notes**. Importing the same file again skips notes with IDs already stored on the desktop.
+
 ### Usage
 
-- **Create a new note**: Press ⌘N (Mac) or Ctrl+N (Windows/Linux), or click the "+" button in the bottom bar
+- **Create a new note**: Press ⌘J (Mac) or Ctrl+J (Windows/Linux), or click the "+" button in the bottom bar
 - **Search notes**: Press ⌘K (Mac) or Ctrl+K (Windows/Linux)
 - **Edit title**: Click on the note title to edit
 - **Format text**: Use the toolbar buttons for bold, italic, or headings
@@ -44,9 +58,9 @@ npm run dev
 
 ### Keyboard Shortcuts
 
-- **⌘N / Ctrl+N**: Create a new note
+- **⌘J / Ctrl+J**: Create a new note
 - **⌘K / Ctrl+K**: Open search modal to find and navigate notes
-- **Enter** (while editing title): Save title and exit edit mode
+- **Enter** (while editing title): Exit title editing
 
 ## 🎨 Design Philosophy
 
@@ -67,7 +81,7 @@ Notepad Minus follows a minimalist design language:
 
 ## 🔐 Privacy
 
-All your notes are stored locally in your browser's localStorage. Nothing is sent to any server, ever. Your notes stay on your device. Always.
+The web app stores notes in your browser's localStorage. The desktop app stores notes in a local SQLite database. Notes stay on your device.
 
 ## 🤝 Contributing
 

@@ -1,34 +1,48 @@
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
-import { useEffect, useRef, useMemo } from 'react'
-
-interface Note {
-  id: string;
-  title: string;
-  content: string;
-  createdAt: Date;
-  updatedAt: Date;
-}
+import { useEffect, useMemo } from 'react'
+import type { Note } from '@/app/storage/notes'
 
 interface TextEditorProps {
-  currentNote: Note | null;
+  currentNote: Note;
   onContentChange: (content: string) => void;
   onStatsChange?: (stats: { words: number; characters: number }) => void;
 }
 
-const TextEditor = ({ currentNote, onContentChange, onStatsChange }: TextEditorProps) => {
-  const lastNoteIdRef = useRef<string | null>(null);
-  const isUpdatingRef = useRef(false);
+const ToolbarButton = ({
+  onClick,
+  isActive,
+  tooltip,
+  shortcut,
+  children
+}: {
+  onClick: () => void;
+  isActive: boolean;
+  tooltip: string;
+  shortcut: string;
+  children: React.ReactNode;
+}) => (
+  <button
+    type="button"
+    onMouseDown={event => event.preventDefault()}
+    onClick={onClick}
+    className={`tooltip btn-micro px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-150 ${
+      isActive
+        ? 'bg-[var(--accent-light)] text-[var(--accent)] border border-[var(--hover-border)]'
+        : 'bg-transparent text-[var(--text-muted)] border border-transparent hover:bg-[var(--hover-bg)] hover:text-[var(--text-secondary)]'
+    }`}
+    data-tooltip={`${tooltip} (${shortcut})`}
+  >
+    {children}
+  </button>
+);
 
+const TextEditor = ({ currentNote, onContentChange, onStatsChange }: TextEditorProps) => {
   const editor = useEditor({
     extensions: [StarterKit],
-    content: currentNote?.content?.trim() === '' ? '<p>Start writing...</p>' : (currentNote?.content || '<p>Start writing...</p>'),
-    onUpdate: ({ editor }) => {
-      if (!isUpdatingRef.current) {
-        const html = editor.getHTML();
-        onContentChange(html);
-      }
-    },
+    immediatelyRender: false,
+    content: currentNote.content.trim() ? currentNote.content : '<p>Start writing...</p>',
+    onUpdate: ({ editor }) => onContentChange(editor.getHTML()),
   })
 
   // Calculate word and character count
@@ -44,52 +58,6 @@ const TextEditor = ({ currentNote, onContentChange, onStatsChange }: TextEditorP
   useEffect(() => {
     onStatsChange?.(stats);
   }, [stats, onStatsChange]);
-
-  // Update editor content when current note changes
-  useEffect(() => {
-    if (editor && currentNote) {
-      if (lastNoteIdRef.current !== currentNote.id) {
-        lastNoteIdRef.current = currentNote.id;
-        isUpdatingRef.current = true;
-        
-        const content = currentNote.content.trim() === '' ? '<p>Start writing...</p>' : currentNote.content;
-        editor.commands.setContent(content, false, {
-          preserveWhitespace: 'full',
-        });
-        
-        setTimeout(() => {
-          isUpdatingRef.current = false;
-        }, 100);
-      }
-    }
-  }, [editor, currentNote]);
-
-  const ToolbarButton = ({ 
-    onClick, 
-    isActive, 
-    tooltip, 
-    shortcut,
-    children 
-  }: { 
-    onClick: () => void; 
-    isActive: boolean; 
-    tooltip: string;
-    shortcut: string;
-    children: React.ReactNode;
-  }) => (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`tooltip btn-micro px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-150 ${
-        isActive
-          ? 'bg-[var(--accent-light)] text-[var(--accent)] border border-[var(--hover-border)]'
-          : 'bg-transparent text-[var(--text-muted)] border border-transparent hover:bg-[var(--hover-bg)] hover:text-[var(--text-secondary)]'
-      }`}
-      data-tooltip={`${tooltip} (${shortcut})`}
-    >
-      {children}
-    </button>
-  );
 
   return (
     <div className='min-h-[400px] animate-fade-in-up' style={{ animationDelay: '0.1s' }}>

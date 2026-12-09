@@ -1,7 +1,11 @@
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  /* config options here */
-};
+export default function nextConfig(phase: string): NextConfig {
+  if (process.env.NTP_DESKTOP !== "1") return {};
 
-export default nextConfig;
+  return {
+    ...(phase === PHASE_PRODUCTION_BUILD ? { output: "export" } : { distDir: ".next-desktop" }),
+    images: { unoptimized: true },
+  };
+}
