@@ -230,7 +230,13 @@ async fn notes_round_trip_with_owner_isolation_pagination_and_concurrent_edits(p
         NOTES,
         Some(WEB_TOKEN),
         None,
-        Some(json!({ "id": "second", "title": "Second", "content": "body" })),
+        Some(json!({
+            "id": "second",
+            "title": "Second",
+            "content": "body",
+            "createdAt": initial["createdAt"],
+            "updatedAt": initial["updatedAt"]
+        })),
     )
     .await;
     assert_eq!(second.status(), StatusCode::CREATED);

@@ -19,6 +19,7 @@ paths:
       security: []
       responses:
         '200': { $ref: '#/components/responses/Healthy' }
+        '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/Unavailable' }
   /v1/notes:
     get:
@@ -46,6 +47,7 @@ paths:
                   nextCursor: { type: [string, 'null'] }
         '400': { $ref: '#/components/responses/InvalidRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/Unavailable' }
     post:
       operationId: createNote
@@ -71,6 +73,7 @@ paths:
         '409': { $ref: '#/components/responses/IdInUse' }
         '413': { $ref: '#/components/responses/TooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/Unavailable' }
   /v1/notes/{id}:
     parameters:
@@ -85,6 +88,7 @@ paths:
         '400': { $ref: '#/components/responses/InvalidRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/Unavailable' }
     patch:
       operationId: updateNote
@@ -104,6 +108,7 @@ paths:
         '413': { $ref: '#/components/responses/TooLarge' }
         '415': { $ref: '#/components/responses/UnsupportedMedia' }
         '428': { $ref: '#/components/responses/IfMatchRequired' }
+        '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/Unavailable' }
     delete:
       operationId: deleteNote
@@ -116,6 +121,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '412': { $ref: '#/components/responses/RevisionMismatch' }
         '428': { $ref: '#/components/responses/IfMatchRequired' }
+        '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/Unavailable' }
 components:
   securitySchemes:
@@ -170,8 +176,8 @@ components:
         id: { $ref: '#/components/schemas/NoteId' }
         title: { $ref: '#/components/schemas/Title' }
         content: { $ref: '#/components/schemas/Content' }
-        createdAt: { type: string, format: date-time }
-        updatedAt: { type: string, format: date-time }
+        createdAt: { type: [string, 'null'], format: date-time }
+        updatedAt: { type: [string, 'null'], format: date-time }
     EditNote:
       type: object
       additionalProperties: false
@@ -233,4 +239,7 @@ components:
       content: *errorContent
     Unavailable:
       description: The service is temporarily unavailable.
+      content: *errorContent
+    InternalError:
+      description: An internal service error occurred.
       content: *errorContent
