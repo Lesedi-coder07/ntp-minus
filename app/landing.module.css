@@ -14,21 +14,7 @@
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-landing-sans), system-ui, sans-serif;
-  color-scheme: light;
-}
-
-.landing[data-theme="dark"] {
-  --paper: #17251e;
-  --ink: #f3f4e9;
-  --muted: #b9c9bc;
-  --accent: #acd0b3;
-  --line: #3d5044;
-  --panel: #1f3026;
-  --icon-bg: #2d4737;
-  --button: #c6e0c6;
-  --button-ink: #182e22;
-
-  color-scheme: dark;
+  color-scheme: only light;
 }
 
 .container {
@@ -51,25 +37,20 @@
 .hero {
   --hero-foreground: #fffdf5;
   color: var(--hero-foreground);
-  color-scheme: dark;
 }
 
 .landing :is(.header, .hero) :is(a, button):focus-visible {
   outline-color: var(--hero-foreground);
 }
 
-.headerInner,
-.footerInner {
+.headerInner {
   min-height: 76px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
 }
 
 .wordmark,
-.primaryButton,
-.secondaryLink {
+.primaryButton {
   display: inline-flex;
   align-items: center;
 }
@@ -92,40 +73,9 @@
   color: var(--button-ink);
 }
 
-.secondaryLink {
-  gap: 7px;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.secondaryLink:hover {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 .header .brandMark {
   color: var(--hero-foreground);
   background: #142b2c80;
-}
-
-.themeToggle,
-.playbackToggle {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  cursor: pointer;
-}
-
-.themeToggle {
-  background: #142b2c80;
-}
-
-.themeToggle:hover {
-  background: #142b2c;
 }
 
 .hero {
@@ -212,6 +162,12 @@
   z-index: 1;
   right: clamp(20px, 4vw, 56px);
   bottom: max(20px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
   color: var(--hero-foreground);
   background: #172d23e0;
   border: 1px solid #fffdf580;
@@ -308,11 +264,98 @@
 }
 
 .footer {
-  border-block-start: 1px solid var(--line);
+  --accent: #173751;
+  --footer-paper: #fbe6c0;
+  --footer-muted: #3e5265;
+  --footer-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+
+  padding-top: clamp(40px, 6vw, 86px);
+  background: var(--footer-paper) url("/footer-paper.webp") repeat;
+  color: var(--accent);
 }
 
 .footerInner {
-  min-height: 84px;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: start;
+  gap: 32px clamp(32px, 6vw, 88px);
+}
+
+.footerBrand .wordmark {
+  font-family: var(--font-landing-serif), Georgia, serif;
+  font-size: clamp(32px, 4vw, 56px);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.footerBrand .brandMark {
+  flex: none;
+  width: clamp(32px, 3.4vw, 46px);
+  height: clamp(32px, 3.4vw, 46px);
+  background: var(--accent);
+  color: var(--footer-paper);
+}
+
+.footerBrand p {
+  max-width: 33ch;
+  margin-top: 16px;
+  color: var(--footer-muted);
+  font-family: var(--footer-mono);
+  font-size: clamp(14px, 1.25vw, 17px);
+  line-height: 1.55;
+}
+
+.footerNav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.footerNav h2 {
+  margin-bottom: 10px;
+  font-family: var(--footer-mono);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.footerNav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding-block: 3px;
+  color: var(--footer-muted);
+  font-size: 15px;
+}
+
+.footerNav a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.footerCredits {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: clamp(26px, 4vw, 52px);
+  padding-block: 15px;
+  border-top: 1px solid #17375155;
+  color: var(--footer-muted);
+  font-family: var(--footer-mono);
+  font-size: 13px;
+}
+
+.footerArtwork {
+  position: relative;
+  height: clamp(220px, 35vw, 680px);
+  mask-image: linear-gradient(transparent, #000 25%);
+}
+
+.footerArtwork img {
+  object-fit: cover;
+  object-position: 70% bottom;
 }
 
 @media (max-width: 760px) {
@@ -322,6 +365,10 @@
 
   .heroTitle {
     font-size: clamp(54px, 11vw, 80px);
+  }
+
+  .footerInner {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -337,11 +384,6 @@
   .featureList {
     grid-template-columns: 1fr;
     gap: 20px;
-  }
-
-  .footerInner {
-    flex-wrap: wrap;
-    padding-block: 20px;
   }
 }
 

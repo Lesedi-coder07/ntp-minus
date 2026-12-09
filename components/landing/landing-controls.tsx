@@ -1,49 +1,9 @@
 "use client";
 
-import { Moon, Pause, Play, Sun } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import Image from "next/image";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 import styles from "@/app/landing.module.css";
-
-const ThemeContext = createContext({ isDark: false, toggleTheme: () => {} });
-
-export function LandingTheme({ children, className }: { children: ReactNode; className: string }) {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
-
-  useEffect(() => {
-    const storedTheme = localStorage.getItem("darkMode");
-    const isDark = storedTheme === null
-      ? window.matchMedia("(prefers-color-scheme: dark)").matches
-      : storedTheme === "true";
-    setTheme(isDark ? "dark" : "light");
-  }, []);
-
-  const isDark = theme === "dark";
-
-  function toggleTheme() {
-    setTheme(isDark ? "light" : "dark");
-    localStorage.setItem("darkMode", String(!isDark));
-  }
-
-  return (
-    <ThemeContext.Provider value={{ isDark, toggleTheme }}>
-      <div className={`${styles.landing} ${className}`} data-theme={theme}>
-        {children}
-      </div>
-    </ThemeContext.Provider>
-  );
-}
-
-export function ThemeToggle() {
-  const { isDark, toggleTheme } = useContext(ThemeContext);
-  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
-
-  return (
-    <button type="button" className={styles.themeToggle} onClick={toggleTheme} aria-label={label} title={label}>
-      {isDark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
-    </button>
-  );
-}
 
 export function HeroMedia() {
   const videoRef = useRef<HTMLVideoElement>(null);

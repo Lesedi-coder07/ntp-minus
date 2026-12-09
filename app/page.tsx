@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { DM_Sans, Instrument_Serif } from "next/font/google";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Focus, Github, HardDrive, Keyboard, Minus } from "lucide-react";
-import { HeroMedia, LandingTheme, ThemeToggle } from "@/components/landing/landing-controls";
+import { HeroMedia } from "@/components/landing/landing-controls";
 import styles from "./landing.module.css";
 
 const landingSans = DM_Sans({
@@ -52,14 +53,13 @@ const shortcuts = [
 
 export default function LandingPage() {
   return (
-    <LandingTheme className={`${landingSans.variable} ${landingSerif.variable}`}>
+    <div className={`${styles.landing} ${landingSans.variable} ${landingSerif.variable}`}>
       <header className={styles.header}>
         <div className={`${styles.container} ${styles.headerInner}`}>
           <Link href="/" className={styles.wordmark}>
             <span className={styles.brandMark}><Minus size={20} aria-hidden="true" /></span>
             Notepad Minus
           </Link>
-          <ThemeToggle />
         </div>
       </header>
 
@@ -87,7 +87,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className={`${styles.container} ${styles.shortcuts}`} aria-labelledby="shortcuts-title">
+        <section id="shortcuts" className={`${styles.container} ${styles.shortcuts}`} aria-labelledby="shortcuts-title">
           <div>
             <h2 id="shortcuts-title" className={styles.sectionTitle}>Quick keys</h2>
             <p>Command on Mac. Control on Windows and Linux.</p>
@@ -104,14 +104,46 @@ export default function LandingPage() {
       </main>
 
       <footer className={styles.footer}>
-        <div className={`${styles.container} ${styles.footerInner}`}>
-          <Link href="/" className={styles.wordmark}>
-            <span className={styles.brandMark}><Minus size={18} aria-hidden="true" /></span>
-            Notepad Minus
-          </Link>
-          <a href={repository} className={styles.secondaryLink}><Github size={17} aria-hidden="true" /> Open source on GitHub <ArrowUpRight size={14} aria-hidden="true" /></a>
+        <div className={styles.container}>
+          <div className={styles.footerInner}>
+            <div className={styles.footerBrand}>
+              <Link href="/" className={styles.wordmark}>
+                <span className={styles.brandMark}><Minus size={23} aria-hidden="true" /></span>
+                Notepad Minus
+              </Link>
+              <p>A quiet, local-first notepad for quick thoughts and long drafts.</p>
+            </div>
+            <nav className={styles.footerNav} aria-label="Footer">
+              <div>
+                <h2>Product</h2>
+                <ul>
+                  <li><Link href="/app">Start writing</Link></li>
+                  <li><a href="#features">Features</a></li>
+                  <li><a href="#shortcuts">Keyboard shortcuts</a></li>
+                </ul>
+              </div>
+              <div>
+                <h2>Project</h2>
+                <ul>
+                  <li>
+                    <a href={repository}>
+                      <Github size={16} aria-hidden="true" /> GitHub <ArrowUpRight size={13} aria-hidden="true" />
+                    </a>
+                  </li>
+                  <li><a href={`${repository}/issues`}>Report an issue</a></li>
+                </ul>
+              </div>
+            </nav>
+          </div>
+          <div className={styles.footerCredits}>
+            <span>© {new Date().getUTCFullYear()} Notepad Minus</span>
+            <span>Made by David Rammutla</span>
+          </div>
+        </div>
+        <div className={styles.footerArtwork}>
+          <Image src="/footer-harbor.webp" alt="" fill sizes="100vw" />
         </div>
       </footer>
-    </LandingTheme>
+    </div>
   );
 }
